@@ -1,0 +1,44 @@
+{
+  "name": "mcp-bloat",
+  "version": "1.0.0",
+  "description": "Zero-dependency local MCP context window & token bloat auditor + security scanner for Claude Code, Cursor, Codex, Windsurf & Antigravity.",
+  "homepage": "https://kestreldevtools.site/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/augustfu-droid/mcp-bloat.git"
+  },
+  "bugs": {
+    "url": "https://github.com/augustfu-droid/mcp-bloat/issues"
+  },
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "README.md",
+    "LICENSE"
+  ],
+  "bin": {
+    "mcp-bloat": "bin/mcp-bloat.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "scan": "node ./bin/mcp-bloat.mjs scan",
+    "mcp": "node ./bin/mcp-bloat.mjs mcp"
+  },
+  "keywords": [
+    "mcp",
+    "claude-code",
+    "cursor",
+    "codex",
+    "windsurf",
+    "context-rot",
+    "token-budget",
+    "security",
+    "finops",
+    "devtools"
+  ]
+}
