@@ -1,5 +1,10 @@
 # mcp-bloat — Local MCP Context Window & Security Auditor
 
+[![npm version](https://img.shields.io/npm/v/mcp-bloat.svg)](https://www.npmjs.com/package/mcp-bloat)
+[![HOL Verified 100/100](https://img.shields.io/badge/HOL%20Awesome%20AI%20Plugins-100%2F100%20Verified-10b981)](https://github.com/hashgraph-online/awesome-ai-plugins/pull/1735)
+[![Glama MCP](https://img.shields.io/badge/Glama-MCP%20Directory-6366f1)](https://glama.ai/mcp/servers/@augustfu-droid/mcp-bloat)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+
 > **Find out how many tokens your MCP servers secretly eat before you even say "Hi".**  
 > Zero runtime dependencies · 100% local · Zero-PII · Strict CSP HTML report · Built-in stdio MCP server
 
