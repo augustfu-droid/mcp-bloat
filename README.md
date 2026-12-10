@@ -31,7 +31,7 @@ npx mcp-bloat mcp
 
 ## What It Audits
 
-1. **Exact Tool-Schema Token Bloat**: Performs a clean JSON-RPC 2.0 `initialize` + `tools/list` handshake with strict timeout protection, measures bytes & tokens per server and per tool, and assigns `GREEN` / `YELLOW` / `RED` bloat grades.
+1. **Tool-Schema Byte & Estimated Token Bloat**: Performs a clean JSON-RPC 2.0 `initialize` + `tools/list` handshake with strict timeout protection, measures exact UTF-8 schema bytes and estimates tokens offline (`bytes / 3.7`, zero API keys or network calls) per server and per tool, and assigns `GREEN` / `YELLOW` / `RED` bloat grades.
 2. **20-Turn Session Cost Estimate**: Shows real uncached vs. 90%-cached dollar overhead across Claude Sonnet 4.5, GPT-5, and Gemini 4 Flash.
 3. **Actionable Diet Plan**: Ranks your top offending servers and calculates how much of a 200K context window you recover by disabling or lazy-loading them.
 4. **Static Security & Capability Risk Audit**:
