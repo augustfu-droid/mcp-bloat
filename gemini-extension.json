@@ -1,0 +1,15 @@
+{
+  "name": "mcp-bloat",
+  "version": "1.0.0",
+  "description": "Zero-dependency local MCP context window & tool-schema bloat auditor plus static security scanner and stdio MCP server.",
+  "mcpServers": {
+    "mcp-bloat": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-bloat@1.0.0",
+        "mcp"
+      ]
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "mcp-bloat",
+  "version": "1.0.0",
+  "description": "Zero-dependency local MCP context window & tool-schema bloat auditor plus static security scanner and stdio MCP server.",
+  "author": {
+    "name": "Kestrel DevTools",
+    "url": "https://kestreldevtools.site/"
+  },
+  "homepage": "https://github.com/augustfu-droid/mcp-bloat",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "context-window",
+    "token-bloat",
+    "security"
+  ],
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "MCP Bloat Auditor",
+    "shortDescription": "Audit MCP tools/list schema bloat & mcp.json security locally",
+    "developerName": "Kestrel DevTools",
+    "category": "Developer Tools",
+    "websiteURL": "https://github.com/augustfu-droid/mcp-bloat",
+    "privacyPolicyURL": "https://kestreldevtools.site/privacy.html",
+    "termsOfServiceURL": "https://kestreldevtools.site/terms.html",
+    "defaultPrompt": [
+      "Audit my local MCP server configs for tool-schema context bloat, plaintext secrets, and unpinned npx packages."
+    ]
+  }
+}

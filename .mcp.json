@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "mcp-bloat": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-bloat@1.0.0",
+        "mcp"
+      ]
+    }
+  }
+}
