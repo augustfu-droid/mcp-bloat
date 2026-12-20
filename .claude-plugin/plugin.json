@@ -1,7 +1,7 @@
 {
   "name": "mcp-bloat",
   "displayName": "MCP Bloat Auditor",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Zero-dependency local MCP context window & tool-schema bloat auditor plus static security scanner and stdio MCP server.",
   "author": {
     "name": "Kestrel DevTools",

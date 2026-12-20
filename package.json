@@ -1,6 +1,7 @@
 {
   "name": "mcp-bloat",
-  "version": "1.0.0",
+  "mcpName": "io.github.augustfu-droid/mcp-bloat",
+  "version": "1.0.1",
   "description": "Zero-dependency local MCP context window & token bloat auditor + security scanner for Claude Code, Cursor, Codex, Windsurf & Antigravity.",
   "homepage": "https://kestreldevtools.site/",
   "repository": {
