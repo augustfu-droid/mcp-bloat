@@ -2,7 +2,7 @@
 
 [![npm version](https://img.shields.io/npm/v/mcp-bloat.svg)](https://www.npmjs.com/package/mcp-bloat)
 [![HOL Verified 100/100](https://img.shields.io/badge/HOL%20Awesome%20AI%20Plugins-100%2F100%20Verified-10b981)](https://github.com/hashgraph-online/awesome-ai-plugins/pull/1735)
-[![Glama MCP](https://img.shields.io/badge/Glama-MCP%20Directory-6366f1)](https://glama.ai/mcp/servers/@augustfu-droid/mcp-bloat)
+[![MCP Bloat MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/augustfu-droid/mcp-bloat/badges/score.svg)](https://glama.ai/mcp/servers/augustfu-droid/mcp-bloat)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
 > **Find out how many tokens your MCP servers secretly eat before you even say "Hi".**  
@@ -41,7 +41,8 @@ npx mcp-bloat mcp
 
 ## Companion Local AI FinOps Tools by Kestrel DevTools
 
-- **[Agent Usage Radar](https://github.com/augustfu-droid/agent-usage-radar)** (`npx agent-usage-radar ui`): Audit local token & credit spend across 38+ AI tools on macOS, Windows & WSL2.
+- **[Agent Usage Radar](https://github.com/augustfu-droid/agent-usage-radar)** (`npx agent-usage-radar ui`): Audit local token & credit spend across 38+ AI tools on macOS, Windows & WSL2 (Official MCP Registry).
+- **[RulesLint](https://kestreldevtools.site/rules.html)** (`npx rules-lint`): Catch invisible Unicode backdoors, context bloat & rule conflicts across `CLAUDE.md`, `AGENTS.md` & `.cursorrules` (Official MCP Registry).
 - **[TokenGuard MCP](https://github.com/augustfu-droid/tokenguard-mcp)** (`npx tokenguard-mcp`): Prompt token budgeting, repo context packing, and secret guard.
 - **[CiteTruth](https://kestreldevtools.site/cite.html)** (`npx cite-truth`): Catch AI-hallucinated citations & fake DOIs against Crossref, OpenAlex & arXiv.
 
