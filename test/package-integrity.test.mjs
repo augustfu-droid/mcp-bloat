@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
@@ -57,6 +58,8 @@ test('package.json, server.json, plugin manifests, and OIDC release.yml are alig
   assert.match(releaseYml, /id-token:\s*write/);
   assert.match(releaseYml, /npm publish --provenance --access public/);
   assert.match(releaseYml, /publish-mcp-registry:/);
+  assert.match(releaseYml, /github-release:/);
+  assert.match(releaseYml, /src\/cli\.mjs/);
   const activeReleaseLines = releaseYml
     .split(/\r?\n/)
     .filter((line) => !line.trim().startsWith('#'))
@@ -93,4 +96,26 @@ test('CLI --version and --help match package.json version', () => {
   const helpRes = spawnSync(process.execPath, [BIN_PATH, '--help'], { encoding: 'utf8', windowsHide: true });
   assert.equal(helpRes.status, 0);
   assert.match(helpRes.stdout, new RegExp(`mcp-bloat v${pkg.version.replace(/\./g, '\\.')}`));
+});
+
+test('bin entrypoint has zero static imports (Node >=20 guard runs first) and read-only commands leave clean HOME untouched', () => {
+  const binSrc = fs.readFileSync(BIN_PATH, 'utf8');
+  assert.equal(/^\s*import\s+/m.test(binSrc), false, 'bin/mcp-bloat.mjs must not have static imports before Node version guard');
+  assert.match(binSrc, /major\s*<\s*20/);
+
+  const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'mcp-bloat-clean-home-'));
+  try {
+    const cleanEnv = { ...process.env, HOME: tmpHome, USERPROFILE: tmpHome, APPDATA: tmpHome };
+    for (const cliArgs of [['--version'], ['--help'], ['scan', '--static-only', '--json']]) {
+      const res = spawnSync(process.execPath, [BIN_PATH, ...cliArgs], {
+        encoding: 'utf8',
+        windowsHide: true,
+        env: cleanEnv,
+      });
+      assert.equal(res.status, 0, `mcp-bloat ${cliArgs.join(' ')} failed: ${res.stderr}`);
+    }
+    assert.deepEqual(fs.readdirSync(tmpHome), [], 'Read-only CLI commands must not create files in clean HOME');
+  } finally {
+    fs.rmSync(tmpHome, { recursive: true, force: true });
+  }
 });
