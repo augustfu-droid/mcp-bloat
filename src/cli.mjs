@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { discoverMcpConfigs } from './discover.mjs';
 import { auditServers } from './probe.mjs';
+import { loadPinFile, savePinFile } from './security.mjs';
 import { renderHtmlReport } from './report-html.mjs';
 import { startMcpServer } from './mcp-server.mjs';
 
@@ -17,6 +18,8 @@ Usage:
 Options:
   --config <path>     Audit a specific mcp.json or Codex config.toml file
   --static-only       Skip spawning stdio MCP servers (config security audit only)
+  --pin-write <file>  Save SHA-256 tool-definition baseline hashes (MCP03 Rug-Pull protection)
+  --pin-check <file>  Verify live tools/list against baseline hashes (exits 1 on drift or poisoning)
   --json              Output Zero-PII JSON report to stdout
   --html <file>       Write self-contained strict-CSP HTML report to file
   --timeout <ms>      Per-server handshake timeout in ms (default: 8000)
@@ -26,7 +29,7 @@ Options:
 
 function parseArgs(argv) {
   const args = argv.slice(2);
-  const opts = { command: 'scan', configPath: null, staticOnly: false, json: false, htmlPath: null, timeoutMs: 8000 };
+  const opts = { command: 'scan', configPath: null, staticOnly: false, json: false, htmlPath: null, pinWritePath: null, pinCheckPath: null, timeoutMs: 8000 };
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
     if (a === '-h' || a === '--help') { opts.command = 'help'; return opts; }
@@ -36,6 +39,8 @@ function parseArgs(argv) {
     if (a === '--json') { opts.json = true; continue; }
     if (a === '--config' && args[i + 1]) { opts.configPath = args[++i]; continue; }
     if (a === '--html' && args[i + 1]) { opts.htmlPath = args[++i]; continue; }
+    if (a === '--pin-write' && args[i + 1]) { opts.pinWritePath = args[++i]; continue; }
+    if (a === '--pin-check' && args[i + 1]) { opts.pinCheckPath = args[++i]; continue; }
     if (a === '--timeout' && args[i + 1]) { opts.timeoutMs = Number(args[++i]) || 8000; continue; }
   }
   return opts;
@@ -85,7 +90,12 @@ async function main() {
   if (opts.command === 'mcp') { startMcpServer(); return; }
 
   const { discoveredConfigs, servers } = discoverMcpConfigs({ configPath: opts.configPath });
-  const report = await auditServers(servers, { staticOnly: opts.staticOnly, timeoutMs: opts.timeoutMs });
+  const pinBaseline = opts.pinCheckPath ? loadPinFile(path.resolve(opts.pinCheckPath)) : null;
+  const report = await auditServers(servers, { staticOnly: opts.staticOnly, timeoutMs: opts.timeoutMs, pinBaseline });
+
+  if (opts.pinWritePath) {
+    savePinFile(path.resolve(opts.pinWritePath), report.servers);
+  }
 
   if (opts.htmlPath) {
     const outFile = path.resolve(opts.htmlPath);
@@ -96,7 +106,16 @@ async function main() {
     console.log(JSON.stringify({ discoveredConfigs, ...report }, null, 2));
   } else {
     printTextReport(discoveredConfigs, report);
+    if (opts.pinWritePath) console.log(`MCP pin baseline written to: ${opts.pinWritePath}`);
     if (opts.htmlPath) console.log(`HTML report written to: ${opts.htmlPath}`);
+  }
+
+  if (opts.pinCheckPath) {
+    const hasDriftOrPoison = report.servers.some((s) =>
+      s.pinDiff?.status === 'drifted'
+      || s.securityFindings.some((f) => f.severity === 'CRITICAL')
+    );
+    if (hasDriftOrPoison) process.exitCode = 1;
   }
 }
 

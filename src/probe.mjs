@@ -3,7 +3,13 @@
  * 20-turn USD overhead calculator, and actionable Diet Plan generator.
  */
 import { spawn } from 'node:child_process';
-import { auditServerConfig, classifyToolRisks } from './security.mjs';
+import {
+  auditServerConfig,
+  classifyToolRisks,
+  compareToolPins,
+  computeToolPinHash,
+  scanToolPoisoning,
+} from './security.mjs';
 import { redactSecrets } from './sanitize.mjs';
 
 export const CONTEXT_WINDOW_REF = 200_000;
@@ -36,6 +42,8 @@ export function analyzeToolsList(tools) {
     const tokens = estimateTokens(schemaJson);
     const descLen = String(t?.description || '').length;
     const risks = classifyToolRisks(t);
+    const poisonFindings = scanToolPoisoning(t, list);
+    const pinHash = computeToolPinHash(t);
     const bloated = tokens >= 400 || descLen >= 300;
     return {
       name: String(t?.name || 'unnamed'),
@@ -44,6 +52,8 @@ export function analyzeToolsList(tools) {
       descriptionChars: descLen,
       bloated,
       risks,
+      pinHash,
+      poisonFindings,
     };
   });
 
@@ -51,6 +61,7 @@ export function analyzeToolsList(tools) {
   const totalBytes = analyzed.reduce((s, x) => s + x.bytes, 0);
   const totalTokens = analyzed.reduce((s, x) => s + x.tokens, 0);
   const bloatedToolCount = analyzed.filter((x) => x.bloated).length;
+  const poisonedToolCount = analyzed.filter((x) => x.poisonFindings.length > 0).length;
   const highRiskTools = analyzed.filter((x) => x.risks.length > 0).map((x) => ({
     name: x.name,
     risks: x.risks,
@@ -61,6 +72,7 @@ export function analyzeToolsList(tools) {
     totalBytes,
     totalTokens,
     bloatedToolCount,
+    poisonedToolCount,
     highRiskTools,
     grade: gradeBloat(totalTokens, analyzed.length),
     tools: analyzed,
@@ -224,15 +236,46 @@ export async function auditServers(servers, opts = {}) {
   const timeoutMs = opts.timeoutMs || 8000;
   const reports = [];
 
+  const pinBaseline = opts.pinBaseline || null;
+
   for (const srv of servers) {
     const securityFindings = auditServerConfig(srv);
     let probe;
+    let pinDiff = null;
     if (staticOnly) {
       probe = { status: 'skipped_static_only' };
     } else if (srv.transport !== 'stdio') {
       probe = { status: 'skipped_remote_http', note: 'Remote HTTP MCP server (static audit only)' };
     } else {
       probe = await probeStdioServer(srv, { timeoutMs });
+      if (probe?.analysis?.tools) {
+        for (const t of probe.analysis.tools) {
+          for (const pf of t.poisonFindings || []) {
+            securityFindings.push({
+              severity: pf.severity,
+              code: pf.code,
+              message: pf.message,
+            });
+          }
+        }
+        if (pinBaseline) {
+          pinDiff = compareToolPins(pinBaseline, srv.name, probe.analysis.tools);
+          for (const mod of pinDiff.modified) {
+            securityFindings.push({
+              severity: 'CRITICAL',
+              code: 'TOOL_RUG_PULL_MODIFIED',
+              message: `Tool "${mod.name}" description/schema drifted (${mod.expectedHash} -> ${mod.currentHash}). Possible MCP03 Rug Pull.`,
+            });
+          }
+          for (const addedName of pinDiff.added) {
+            securityFindings.push({
+              severity: 'MEDIUM',
+              code: 'TOOL_ADDED_UNPINNED',
+              message: `New unpinned tool "${addedName}" appeared since baseline.`,
+            });
+          }
+        }
+      }
     }
 
     // Strip rawEnvForAudit so secrets never leave memory into reports
@@ -243,6 +286,7 @@ export async function auditServers(servers, opts = {}) {
       transport: srv.transport,
       envKeyCount: srv.envKeys.length,
       securityFindings,
+      ...(pinDiff ? { pinDiff } : {}),
       probe,
     });
   }

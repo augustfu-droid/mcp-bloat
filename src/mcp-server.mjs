@@ -21,11 +21,12 @@ const TOOLS = [
   },
   {
     name: 'estimate_tool_schema_tokens',
-    description: 'Calculate exact token overhead, bloat grade, risky capabilities, and 20-turn USD cost for a tools/list JSON array.',
+    description: 'Calculate exact token overhead, bloat grade, MCP03 poisoning/rug-pull hash drift, risky capabilities, and 20-turn USD cost for a tools/list JSON array.',
     inputSchema: {
       type: 'object',
       properties: {
         tools: { type: 'array', description: 'Array of MCP tool definition objects ({ name, description, inputSchema }).' },
+        baselineHashes: { type: 'object', description: 'Optional map of toolName -> sha256 baseline hash to detect MCP03 Rug Pull drift.' },
       },
       required: ['tools'],
       additionalProperties: false,
@@ -73,11 +74,21 @@ export async function handleJsonRpc(msg) {
     if (name === 'estimate_tool_schema_tokens') {
       const analysis = analyzeToolsList(Array.isArray(args.tools) ? args.tools : []);
       const sessionCost20Turns = calculateSessionCost(analysis.totalTokens, 20);
+      let pinDrift = null;
+      if (args.baselineHashes && typeof args.baselineHashes === 'object') {
+        pinDrift = analysis.tools
+          .filter((t) => args.baselineHashes[t.name] && args.baselineHashes[t.name] !== t.pinHash)
+          .map((t) => ({
+            name: t.name,
+            expectedHash: String(args.baselineHashes[t.name]).slice(0, 12),
+            currentHash: t.pinHash.slice(0, 12),
+          }));
+      }
       return {
         jsonrpc: '2.0',
         id,
         result: {
-          content: [{ type: 'text', text: JSON.stringify({ ...analysis, sessionCost20Turns }, null, 2) }],
+          content: [{ type: 'text', text: JSON.stringify({ ...analysis, sessionCost20Turns, ...(pinDrift ? { pinDrift } : {}) }, null, 2) }],
         },
       };
     }
