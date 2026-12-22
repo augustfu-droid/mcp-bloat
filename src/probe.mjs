@@ -176,7 +176,7 @@ export function probeStdioServer(server, opts = {}) {
         params: {
           protocolVersion: '2024-11-05',
           capabilities: {},
-          clientInfo: { name: 'mcp-bloat', version: '1.0.0' },
+          clientInfo: { name: 'mcp-bloat', version: '1.1.0' },
         },
       }) + '\n');
     } catch (err) {

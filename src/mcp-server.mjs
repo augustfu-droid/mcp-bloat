@@ -4,7 +4,7 @@
 import { discoverMcpConfigs } from './discover.mjs';
 import { analyzeToolsList, auditServers, calculateSessionCost } from './probe.mjs';
 
-const SERVER_INFO = { name: 'mcp-bloat', version: '1.0.1' };
+const SERVER_INFO = { name: 'mcp-bloat', version: '1.1.0' };
 
 const TOOLS = [
   {

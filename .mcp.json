@@ -4,7 +4,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "mcp-bloat@1.0.1",
+        "mcp-bloat@1.1.0",
         "mcp"
       ]
     }
